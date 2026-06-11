@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#FF6B35">
+<title>Netherlands 2026 - World Cup</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: #0a0e27; color: white; }
+
+@keyframes slideInDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(255,107,53,0.3); } 50% { box-shadow: 0 0 40px rgba(255,107,53,0.6); } }
+@keyframes fillBar { from { width: 0%; } to { width: var(--stat-width); } }
+
+.app-container { width: 100%; min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0a0e27 100%); }
+.hero { position: relative; padding: 3rem 1.5rem 2rem; text-align: center; border-bottom: 2px solid rgba(255,107,53,0.2); animation: slideInDown 0.8s ease-out; }
+.hero::before { content: ''; position: absolute; top: -50%; left: 50%; transform: translateX(-50%); width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,107,53,0.2) 0%, transparent 70%); border-radius: 50%; filter: blur(60px); }
+.hero-content { position: relative; z-index: 2; }
+.hero-flag { font-size: 4rem; margin-bottom: 0.75rem; animation: float 3s ease-in-out infinite; display: inline-block; }
+.hero-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #FF6B35 0%, #FFD700 50%, #FF6B35 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-subtitle { font-size: 1rem; opacity: 0.85; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+
+.tabs { display: flex; gap: 1rem; padding: 1rem; overflow-x: auto; border-bottom: 1px solid rgba(255,107,53,0.2); }
+.tab-btn { background: transparent; border: none; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0.5rem 1rem; border-bottom: 2px solid transparent; transition: all 0.3s; white-space: nowrap; }
+.tab-btn.active { color: #FF6B35; border-bottom-color: #FF6B35; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+.culture-section { padding: 1.5rem 1rem; display: flex; gap: 1rem; overflow-x: auto; flex-shrink: 0; background: linear-gradient(180deg, rgba(255,107,53,0.05) 0%, transparent 100%); }
+.culture-card { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0; width: 100px; animation: scaleIn 0.6s ease-out; }
+.culture-image { width: 100px; height: 100px; border-radius: 20px; background: linear-gradient(135deg, rgba(255,107,53,0.15) 0%, rgba(0,78,137,0.15) 100%); border: 2.5px solid rgba(255,107,53,0.5); display: flex; align-items: center; justify-content: center; font-size: 3rem; margin-bottom: 0.75rem; box-shadow: 0 8px 32px rgba(255,107,53,0.2); }
+.culture-label { font-size: 0.75rem; text-align: center; font-weight: 600; line-height: 1.3; }
+
+.bracket-section { padding: 1.5rem 1rem; overflow-y: auto; max-height: calc(100vh - 250px); }
+.bracket-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; text-align: center; background: linear-gradient(135deg, #FF6B35, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.bracket-matches { display: flex; flex-direction: column; gap: 1rem; }
+.match { background: linear-gradient(135deg, rgba(255,107,53,0.1) 0%, rgba(0,78,137,0.1) 100%); border: 1.5px solid rgba(255,107,53,0.3); border-radius: 16px; padding: 1.25rem; animation: slideInUp 0.6s ease-out; }
+.match-stage { font-size: 0.7rem; text-transform: uppercase; color: #FFD700; font-weight: 700; letter-spacing: 1px; margin-bottom: 0.75rem; }
+.match-teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.95rem; font-weight: 600; }
+.match-team.netherlands { color: #FF6B35; }
+.match-score { background: rgba(255,107,53,0.2); padding: 0.25rem 0.75rem; border-radius: 8px; font-size: 0.85rem; color: #FFD700; }
+.match-prediction { font-size: 0.85rem; color: rgba(255,255,255,0.8); line-height: 1.6; padding-top: 1rem; border-top: 1px solid rgba(255,107,53,0.2); font-style: italic; }
+.match-result { font-weight: 700; color: #00FF00; margin-top: 0.5rem; }
+
+.pitch-section { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; position: relative; overflow: hidden; min-height: 0; animation: fadeIn 1s ease-out; }
+.pitch-container { position: relative; width: 100%; aspect-ratio: 10 / 15; background: linear-gradient(135deg, #0d5f2b 0%, #1a8d4f 50%, #0d5f2b 100%); border: 4px solid white; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); overflow: hidden; }
+.pitch-center-line { position: absolute; width: 2px; height: 100%; left: 50%; background: white; opacity: 0.8; }
+.pitch-center-circle { position: absolute; width: 30%; height: 25%; border: 2px solid white; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.8; }
+.pitch-center-spot { position: absolute; width: 5px; height: 5px; background: white; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; }
+.pitch-goal-area-left, .pitch-goal-area-right { position: absolute; width: 18%; height: 40%; border: 2px solid white; border-radius: 8px 0 0 8px; top: 30%; opacity: 0.8; }
+.pitch-goal-area-left { left: 0; } .pitch-goal-area-right { right: 0; border-radius: 0 8px 8px 0; }
+.players-container { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+.player { position: absolute; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: translate(-50%, -50%); font-size: 18px; font-weight: bold; color: white; border: 2px solid white; box-shadow: 0 4px 16px rgba(0,0,0,0.5); animation: scaleIn 0.6s ease-out; }
+.player.gk { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #0a0e27; } 
+.player.def { background: linear-gradient(135deg, #FF6B35 0%, #FF4500 100%); } 
+.player.mid { background: linear-gradient(135deg, #004E89 0%, #0080CC 100%); } 
+.player.fwd { background: linear-gradient(135deg, #00B848 0%, #009633 100%); }
+.player:active { transform: translate(-50%, -50%) scale(1.2); box-shadow: 0 8px 32px rgba(255,107,53,0.8); z-index: 100; }
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; animation: fadeIn 0.3s ease-out; }
+.modal.active { display: flex; }
+.modal-content { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%); border: 2.5px solid rgba(255,107,53,0.6); border-radius: 28px; padding: 0; max-width: 100%; width: 100%; max-height: 90vh; overflow: hidden; overflow-y: auto; position: relative; color: white; backdrop-filter: blur(20px); box-shadow: 0 20px 60px rgba(255,107,53,0.3); animation: slideInUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.modal-image-section { width: 100%; aspect-ratio: 16 / 10; background: linear-gradient(135deg, rgba(255,107,53,0.3) 0%, rgba(0,78,137,0.3) 100%); display: flex; align-items: center; justify-content: center; font-size: 5rem; position: relative; border-bottom: 2px solid rgba(255,107,53,0.3); }
+.modal-image-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,107,53,0.1) 0%, transparent 70%); animation: glow 3s ease-in-out infinite; }
+.modal-image-emoji { position: relative; z-index: 2; animation: float 2s ease-in-out infinite; }
+.modal-close { position: absolute; top: 1.25rem; right: 1.25rem; background: rgba(0,0,0,0.6); border: 2px solid rgba(255,107,53,0.6); width: 40px; height: 40px; border-radius: 50%; color: white; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal-body { padding: 1.75rem; position: relative; z-index: 2; }
+.modal-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #FF6B35 0%, #FFD700 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.modal-description { font-size: 0.95rem; color: rgba(255,255,255,0.9); line-height: 1.7; margin-bottom: 1.5rem; text-align: left; }
+.modal-facts { background: rgba(255,107,53,0.08); border: 1.5px solid rgba(255,107,53,0.2); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; }
+.fact-item { margin-bottom: 1rem; font-size: 0.9rem; color: rgba(255,255,255,0.85); line-height: 1.6; }
+.fact-item:last-child { margin-bottom: 0; }
+.fact-item strong { color: #FFD700; font-weight: 700; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tag { background: linear-gradient(135deg, rgba(255,107,53,0.2) 0%, rgba(255,215,0,0.1) 100%); border: 1px solid rgba(255,107,53,0.4); color: rgba(255,255,255,0.95); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+.modal-stats-section { background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,107,53,0.2); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; }
+.stat-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.8); font-weight: 600; min-width: 85px; }
+.stat-bar-container { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin: 0 1rem; overflow: hidden; border: 0.5px solid rgba(255,107,53,0.2); }
+.stat-bar { height: 100%; background: linear-gradient(90deg, #FF6B35 0%, #FFD700 100%); border-radius: 10px; animation: fillBar 1.2s ease-out forwards; box-shadow: 0 0 20px rgba(255,107,53,0.6); }
+.stat-value { font-size: 0.85rem; font-weight: 700; color: #FFD700; min-width: 40px; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-flag">🧡</div>
+      <div class="hero-title">NETHERLANDS 2026</div>
+      <div class="hero-subtitle">World Cup • Elite Squad • Total Football</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('culture', this)">Culture</button>
+    <button class="tab-btn" onclick="switchTab('bracket', this)">Tournament</button>
+    <button class="tab-btn" onclick="switchTab('squad', this)">Squad</button>
+  </div>
+
+  <div id="culture" class="tab-content active">
+    <div class="culture-section">
+      <div class="culture-card" onclick="openCultureModal('anne')"><div class="culture-image">🏛️</div><div class="culture-label">Anne Frank House</div></div>
+      <div class="culture-card" onclick="openCultureModal('wafel')"><div class="culture-image">🧇</div><div class="culture-label">Stroopwafel</div></div>
+      <div class="culture-card" onclick="openCultureModal('tulip')"><div class="culture-image">🌷</div><div class="culture-label">Tulip Fields</div></div>
+      <div class="culture-card" onclick="openCultureModal('cruyff')"><div class="culture-image">⚽</div><div class="culture-label">Cruyff</div></div>
+      <div class="culture-card" onclick="openCultureModal('masters')"><div class="culture-image">🎨</div><div class="culture-label">Masters</div></div>
+      <div class="culture-card" onclick="openCultureModal('bike')"><div class="culture-image">🚲</div><div class="culture-label">Bike Culture</div></div>
+      <div class="culture-card" onclick="openCultureModal('phrase')"><div class="culture-image">📣</div><div class="culture-label">Rally Phrase</div></div>
+    </div>
+  </div>
+
+  <div id="bracket" class="tab-content">
+    <div class="bracket-section">
+      <div class="bracket-title">🏆 World Cup 2026 Path 🏆</div>
+      <div class="bracket-matches">
+        <div class="match">
+          <div class="match-stage">GROUP F - Match 1</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">3-1</div>
+            <div class="match-team">🇯🇵 Japan</div>
+          </div>
+          <div class="match-prediction">June 14, 2026 • Arlington, Texas. Van Dijk's leadership and Depay's experience overcome Japan's organized midfield press.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">GROUP F - Match 2</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-0</div>
+            <div class="match-team">🇸🇪 Sweden</div>
+          </div>
+          <div class="match-prediction">June 20, 2026 • Houston, Texas. De Jong's control and Gakpo's pace exploit Sweden's defensive vulnerabilities.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">GROUP F - Match 3</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-1</div>
+            <div class="match-team">🇹🇳 Tunisia</div>
+          </div>
+          <div class="match-prediction">June 25, 2026 • Kansas City, Missouri. Netherlands secure first place with composed finishing despite Tunisia's fighting spirit.</div>
+          <div class="match-result">✓ WIN - GROUP WINNERS</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">ROUND OF 32</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-0</div>
+            <div class="match-team">TBD</div>
+          </div>
+          <div class="match-prediction">Dominant performance against a third-place group opponent.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">ROUND OF 16</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-1</div>
+            <div class="match-team">TBD</div>
+          </div>
+          <div class="match-prediction">Tense knockout fixture decided by Netherlands' clinical finishing.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">QUARTER-FINALS</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-0</div>
+            <div class="match-team">TBD</div>
+          </div>
+          <div class="match-prediction">Total Football philosophy shines in high-pressure tournament setting.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">SEMI-FINALS</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-1</div>
+            <div class="match-team">TBD</div>
+          </div>
+          <div class="match-prediction">Frenkie de Jong orchestrates a masterclass. Second final appearance beckons.</div>
+          <div class="match-result">✓ WIN</div>
+        </div>
+
+        <div class="match">
+          <div class="match-stage">FINAL</div>
+          <div class="match-teams">
+            <div class="match-team netherlands">🇳🇱 Netherlands</div>
+            <div class="match-score">2-0</div>
+            <div class="match-team">TBD</div>
+          </div>
+          <div class="match-prediction">Netherlands finally break their World Cup curse with a commanding final performance. FIRST WORLD CUP CHAMPIONS!</div>
+          <div class="match-result">✓ WIN - CHAMPIONS! 🏆</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="squad" class="tab-content">
+    <div class="pitch-section">
+      <div class="pitch-container">
+        <div class="pitch-center-line"></div>
+        <div class="pitch-center-circle"></div>
+        <div class="pitch-center-spot"></div>
+        <div class="pitch-goal-area-left"></div>
+        <div class="pitch-goal-area-right"></div>
+        <div class="players-container">
+          <div class="player gk" style="left: 5%; top: 50%;" onclick="showPlayer('verbruggen')"><div class="player-number">1</div>🧤</div>
+          <div class="player def" style="left: 15%; top: 25%;" onclick="showPlayer('vandijk')"><div class="player-number">5</div>🛡️</div>
+          <div class="player def" style="left: 15%; top: 50%;" onclick="showPlayer('hecke')"><div class="player-number">3</div>🛡️</div>
+          <div class="player def" style="left: 15%; top: 75%;" onclick="showPlayer('ake')"><div class="player-number">4</div>🛡️</div>
+          <div class="player def" style="left: 10%; top: 15%;" onclick="showPlayer('dumfries')"><div class="player-number">2</div>🛡️</div>
+          <div class="player def" style="left: 10%; top: 85%;" onclick="showPlayer('vanden')"><div class="player-number">6</div>🛡️</div>
+          <div class="player mid" style="left: 40%; top: 35%;" onclick="showPlayer('frenkie')"><div class="player-number">8</div>⚡</div>
+          <div class="player mid" style="left: 40%; top: 65%;" onclick="showPlayer('gravenberch')"><div class="player-number">7</div>⚡</div>
+          <div class="player mid" style="left: 50%; top: 50%;" onclick="showPlayer('reijnders')"><div class="player-number">10</div>⚡</div>
+          <div class="player mid" style="left: 35%; top: 20%;" onclick="showPlayer('timber')"><div class="player-number">9</div>⚡</div>
+          <div class="player fwd" style="left: 70%; top: 30%;" onclick="showPlayer('gakpo')"><div class="player-number">20</div>⚽</div>
+          <div class="player fwd" style="left: 80%; top: 50%;" onclick="showPlayer('depay')"><div class="player-number">11</div>⚽</div>
+          <div class="player fwd" style="left: 70%; top: 70%;" onclick="showPlayer('summerville')"><div class="player-number">14</div>⚽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cultureModal" class="modal" onclick="closeCultureModal()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-image-section"><div class="modal-image-emoji" id="cultureImageEmoji">🏛️</div><button class="modal-close" onclick="closeCultureModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="modal-title" id="cultureTitle">Anne Frank House</div>
+      <div class="modal-description" id="cultureDesc"></div>
+      <div class="modal-facts" id="cultureFacts"></div>
+      <div class="tags" id="cultureTags"></div>
+    </div>
+  </div>
+</div>
+
+<div id="playerModal" class="modal" onclick="closePlayer()">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <div class="modal-image-section"><div class="modal-image-emoji" id="playerImageEmoji">⚡</div><button class="modal-close" onclick="closePlayer()">✕</button></div>
+    <div class="modal-body">
+      <div class="modal-title" id="modalName">Player</div>
+      <div class="modal-description" id="modalRole">Position • Club</div>
+      <div class="modal-stats-section">
+        <div class="stat-row"><span class="stat-label" id="stat1Label">Stat</span><div class="stat-bar-container"><div class="stat-bar" id="stat1"></div></div><span class="stat-value" id="stat1Val">90%</span></div>
+        <div class="stat-row"><span class="stat-label" id="stat2Label">Stat</span><div class="stat-bar-container"><div class="stat-bar" id="stat2"></div></div><span class="stat-value" id="stat2Val">88%</span></div>
+        <div class="stat-row"><span class="stat-label" id="stat3Label">Stat</span><div class="stat-bar-container"><div class="stat-bar" id="stat3"></div></div><span class="stat-value" id="stat3Val">85%</span></div>
+        <div class="stat-row"><span class="stat-label" id="stat4Label">Stat</span><div class="stat-bar-container"><div class="stat-bar" id="stat4"></div></div><span class="stat-value" id="stat4Val">82%</span></div>
+      </div>
+      <div class="modal-facts">
+        <div class="fact-item"><strong>Caps:</strong> <span id="modalCaps">42</span></div>
+        <div class="fact-item"><strong>Goals:</strong> <span id="modalGoals">6</span></div>
+        <div class="fact-item"><strong id="modalBio">Elite player.</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cultureData = {
+  anne: { emoji: '🏛️', title: 'Anne Frank House', desc: 'Located in Amsterdam at Prinsengracht 263, this museum occupies the hidden annex where Anne Frank and her family hid from Nazi persecution during WWII. Built in 1635 and adapted in 1942, it preserves the rooms where Anne wrote her famous diary—one of history\'s most powerful testaments to human resilience and hope.', facts: ['<strong>Built:</strong> 1635 merchant house, secret annex added 1942', '<strong>Location:</strong> Prinsengracht 263, Amsterdam', '<strong>Occupants:</strong> 8 people hid here for 25 months (1942-1944)', '<strong>Legacy:</strong> World\'s most visited biography museum and symbol of human dignity'], tags: ['📚 History', '💭 Resilience', '🌍 Global Icon', '✊ Hope'] },
+  wafel: { emoji: '🧇', title: 'Stroopwafel', desc: 'A Dutch delicacy consisting of two thin waffle cookies with sweet caramel syrup sandwiched between them. Best enjoyed warm, placed on a hot cup of coffee to melt the caramel center. This simple treat has been a Dutch tradition since the 1800s in Gouda and remains iconic.', facts: ['<strong>Invention:</strong> Created in Gouda in the late 1800s', '<strong>Composition:</strong> Two thin waffle layers with caramel filling', '<strong>Best Served:</strong> Warm on a hot coffee cup (melts the center)', '<strong>Tradition:</strong> Popular Dutch snack and beloved souvenir worldwide'], tags: ['🍯 Sweet', '☕ Coffee Classic', '🇳🇱 Icon', '🥣 Crispy'] },
+  tulip: { emoji: '🌷', title: 'Tulip Fields', desc: 'The Netherlands is the world\'s largest exporter of tulips and flowering bulbs, producing over 3 billion bulbs annually and exporting to 150+ countries. During spring (March-May), the Dutch countryside explodes in color as massive fields bloom in vibrant hues. Tulips symbolize Dutch beauty, renewal, and global commerce.', facts: ['<strong>Global Market:</strong> 3+ billion tulips exported yearly to 150+ countries', '<strong>Peak Season:</strong> March-May brings entire fields of vibrant blooms', '<strong>Varieties:</strong> Over 3,000 registered tulip varieties in rainbow colors', '<strong>Economic Impact:</strong> €2+ billion annual revenue from bulb exports'], tags: ['🌸 Billions', '🌈 Colors', '🌱 Spring', '🇳🇱 Export King'] },
+  cruyff: { emoji: '⚽', title: 'Johan Cruyff', desc: 'One of football\'s greatest players (1947-2016) and architect of "Total Football"—a revolutionary philosophy that transformed soccer globally. Cruyff revolutionized the sport with his fluid, intelligent style where every player could play multiple positions. His influence shaped modern football tactics for generations.', facts: ['<strong>Total Football:</strong> Revolutionary system where every player was interchangeable', '<strong>Innovation:</strong> Introduced position flexibility and intelligent movement off-ball', '<strong>Era:</strong> Dominated 1970s at Ajax and Barcelona, changed the game forever', '<strong>Legacy:</strong> His coaching philosophy influences modern football globally'], tags: ['🏆 Legend', '⚡ Total Football', '🧠 Visionary', '🇳🇱 Icon'] },
+  masters: { emoji: '🎨', title: 'Dutch Masters', desc: 'Rembrandt (1606-1669), Vincent van Gogh (1853-1890), and Johannes Vermeer (1632-1675) are history\'s greatest artists. Rembrandt mastered light and shadow, Van Gogh revolutionized color and emotion, and Vermeer perfected domestic scenes and perspective. Their works hang in the world\'s finest museums and fundamentally shaped Western art.', facts: ['<strong>Rembrandt:</strong> Master of light and shadow; 600+ surviving paintings; unmatched technique', '<strong>Van Gogh:</strong> 2,100+ artworks; revolutionary use of color; eternal influence on modern art', '<strong>Vermeer:</strong> Only 34 paintings survived; perfected light and composition in interiors', '<strong>Impact:</strong> These three artists defined entire movements and art history'], tags: ['🖼️ Masterpieces', '🌟 Van Gogh', '💫 Rembrandt', '🌍 World Art'] },
+  bike: { emoji: '🚲', title: 'Dutch Bike Culture', desc: 'The Netherlands has 23+ million bicycles for 17 million people—more bikes than residents! Cycling is the primary mode of transport nationwide. Over 35,000km of dedicated bike lanes crisscross the country. Dutch cyclists ride in all weather conditions—rain, snow, or shine. Biking is embedded in daily life across all ages.', facts: ['<strong>Scale:</strong> 23+ million bicycles for 17 million people (1.35 bikes per person)', '<strong>Infrastructure:</strong> 35,000+ kilometers of dedicated bike lanes nationwide', '<strong>All-Weather:</strong> Cyclists ride year-round regardless of weather or conditions', '<strong>Culture:</strong> Primary transport for commuting, shopping, and daily life across all ages'], tags: ['🚴 23M Bikes', '🛤️ Everywhere', '🌧️ All Weather', '💨 King'] },
+  phrase: { emoji: '📣', title: 'Wat een voetbal!', desc: '"Wat een voetbal!" means "What a football!" or "What a game!"—the ultimate Dutch battle cry. Drop this phrase when the Netherlands scores an amazing goal, during dramatic tournament moments, or whenever an incredible play shakes the stadium. It\'s the call to celebrate Dutch football excellence and instant tournament MVP status.', facts: ['<strong>Pronunciation:</strong> "Vat en VOO-ful-bahl" (Dutch: Wat een voetbal!)', '<strong>Meaning:</strong> Expression of amazement at incredible plays or goals', '<strong>Perfect For:</strong> Amazing goals, dramatic moments, tournament highlights', '<strong>Impact:</strong> Say this in the family chat and you WIN the tournament commentary game'], tags: ['🗣️ Battle Cry', '⚽ Game Changer', '🏆 MVP', '🇳🇱 True Fan'] }
+};
+
+const players = {
+  verbruggen: { name: 'Bart Verbruggen', role: 'Goalkeeper • Brighton', caps: 15, goals: 0, bio: 'Young goalkeeper emerging as first-choice. Confident distributor with elite reflexes.', stats: { 'Reflexes': 88, 'Distribution': 84, 'Shot-Stopping': 86, 'Positioning': 85 } },
+  vandijk: { name: 'Virgil van Dijk', role: 'Center Back • Liverpool', caps: 55, goals: 6, bio: 'Captain and colossus. World-class leader anchoring the defense with perfect positioning.', stats: { 'Strength': 98, 'Leadership': 99, 'Positioning': 97, 'Heading': 96 } },
+  hecke: { name: 'Jan Paul van Hecke', role: 'Center Back • Brighton', caps: 8, goals: 1, bio: 'Rising defender with physical presence and composure under pressure.', stats: { 'Strength': 92, 'Heading': 90, 'Tackling': 88, 'Composure': 86 } },
+  ake: { name: 'Nathan Ake', role: 'Center Back • Manchester City', caps: 40, goals: 2, bio: 'Versatile defender with Pep\'s technical quality. Comfortable on the ball.', stats: { 'Passing': 90, 'Composure': 92, 'Positioning': 89, 'Agility': 87 } },
+  dumfries: { name: 'Denzel Dumfries', role: 'Right Back • Inter Milan', caps: 32, goals: 5, bio: 'Lightning-fast fullback. Elite pace powers attacking raids down the right.', stats: { 'Speed': 97, 'Stamina': 93, 'Crossing': 84, 'Recovery': 91 } },
+  vanden: { name: 'Micky van de Ven', role: 'Left Back • Tottenham', caps: 14, goals: 0, bio: 'Young left-back with explosive athleticism and progressive passing.', stats: { 'Speed': 94, 'Agility': 91, 'Passing': 85, 'Tackling': 87 } },
+  frenkie: { name: 'Frenkie de Jong', role: 'Midfielder • Barcelona', caps: 49, goals: 7, bio: 'Elite passer. Total Football maestro orchestrating play from midfield with vision.', stats: { 'Passing': 95, 'Ball Control': 94, 'Vision': 92, 'Dribbling': 89 } },
+  gravenberch: { name: 'Ryan Gravenberch', role: 'Midfielder • Liverpool', caps: 21, goals: 3, bio: 'Young midfielder combining press resistance with forward penetration.', stats: { 'Ball Control': 88, 'Passing': 86, 'Stamina': 90, 'Press Resistance': 89 } },
+  reijnders: { name: 'Tijjani Reijnders', role: 'Midfielder • AC Milan', caps: 14, goals: 2, bio: 'Creative midfielder with intelligent movement and playmaking ability.', stats: { 'Passing': 85, 'Creativity': 88, 'Movement': 87, 'Work Rate': 86 } },
+  timber: { name: 'Jurrien Timber', role: 'Left Midfielder • Arsenal', caps: 16, goals: 3, bio: 'Attacking midfielder with elite dribbling. Explosive pace on the wing.', stats: { 'Dribbling': 91, 'Speed': 90, 'Ball Control': 89, 'Creativity': 85 } },
+  gakpo: { name: 'Cody Gakpo', role: 'Left Winger • Liverpool', caps: 32, goals: 14, bio: 'Explosive winger with lethal finishing. Tournament breakout star who changes matches.', stats: { 'Finishing': 88, 'Speed': 89, 'Dribbling': 86, 'Positioning': 87 } },
+  depay: { name: 'Memphis Depay', role: 'Striker • Corinthians', caps: 55, goals: 55, bio: 'All-time top scorer with 55 international goals. Dynamic leader with elite mentality.', stats: { 'Finishing': 91, 'Mentality': 94, 'Leadership': 92, 'Positioning': 88 } },
+  summerville: { name: 'Crysencio Summerville', role: 'Winger • West Ham', caps: 4, goals: 1, bio: 'Young winger with electric pace and technical ability. Rising talent with huge upside.', stats: { 'Speed': 92, 'Dribbling': 87, 'Finishing': 82, 'Potential': 89 } }
+};
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabName).classList.add('active');
+  btn.classList.add('active');
+}
+
+function openCultureModal(id) {
+  const data = cultureData[id];
+  if (!data) return;
+  document.getElementById('cultureImageEmoji').textContent = data.emoji;
+  document.getElementById('cultureTitle').textContent = data.title;
+  document.getElementById('cultureDesc').textContent = data.desc;
+  document.getElementById('cultureFacts').innerHTML = data.facts.map(f => `<div class="fact-item">${f}</div>`).join('');
+  document.getElementById('cultureTags').innerHTML = data.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('cultureModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCultureModal() {
+  document.getElementById('cultureModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+
+function showPlayer(id) {
+  const p = players[id];
+  if (!p) return;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalRole').textContent = p.role;
+  document.getElementById('modalCaps').textContent = p.caps;
+  document.getElementById('modalGoals').textContent = p.goals;
+  document.getElementById('modalBio').textContent = p.bio;
+  const labels = Object.keys(p.stats);
+  const values = Object.values(p.stats);
+  for (let i = 0; i < 4; i++) {
+    document.getElementById(`stat${i+1}Label`).textContent = labels[i];
+    document.getElementById(`stat${i+1}Val`).textContent = values[i] + '%';
+    document.getElementById(`stat${i+1}`).style.setProperty('--stat-width', values[i] + '%');
+  }
+  document.getElementById('playerModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePlayer() {
+  document.getElementById('playerModal').classList.remove('active');
+  document.body.style.overflow = 'auto';
+}
+</script>
+
+</body>
+</html>
